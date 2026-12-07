@@ -14,6 +14,19 @@ npm install
 npx playwright install --with-deps
 ```
 
+## Deploy the login demo
+
+The static login page is available at the repository root as `index.html`. To deploy
+it with Vercel, install or run the Vercel CLI, sign in through its browser prompt,
+then run these commands from the repository root:
+
+```bash
+npx vercel
+npx vercel --prod
+```
+
+The page is a front-end demo only; it does not authenticate users or create accounts.
+
 ## Run the tests
 
 ```bash

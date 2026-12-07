@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Sign in to your Nova workspace."
+    />
+    <meta name="theme-color" content="#f5f4f0" />
+    <title>Sign in | Nova</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", sans-serif;
+        color: #17211d;
+        background: #f5f4f0;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        padding: 32px;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .page {
+        width: min(100%, 1040px);
+        min-height: 640px;
+        display: grid;
+        grid-template-columns: 0.94fr 1.06fr;
+        overflow: hidden;
+        border: 1px solid #e8e7e1;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 28px 80px rgb(34 44 38 / 10%);
+      }
+
+      .welcome {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        padding: 42px;
+        color: #f7faf6;
+        background:
+          radial-gradient(ellipse at 82% 35%, rgb(91 160 113 / 32%), transparent 34%),
+          linear-gradient(145deg, #193c30, #10271f 76%);
+      }
+
+      .welcome::before,
+      .welcome::after {
+        position: absolute;
+        width: 340px;
+        height: 340px;
+        border: 1px solid rgb(222 243 223 / 15%);
+        border-radius: 50%;
+        content: "";
+        pointer-events: none;
+      }
+
+      .welcome::before {
+        top: 26%;
+        left: 44%;
+      }
+
+      .welcome::after {
+        top: 31%;
+        left: 52%;
+        width: 240px;
+        height: 240px;
+      }
+
+      .brand {
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        width: fit-content;
+        color: inherit;
+        font-size: 19px;
+        font-weight: 720;
+        letter-spacing: -0.04em;
+        text-decoration: none;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 30px;
+        height: 30px;
+        place-items: center;
+        border: 1px solid rgb(255 255 255 / 28%);
+        border-radius: 10px;
+        color: #d3f0d7;
+        font-size: 17px;
+      }
+
+      .welcome-copy {
+        z-index: 1;
+        max-width: 370px;
+        margin: 0 0 30px;
+      }
+
+      .eyebrow {
+        margin: 0 0 17px;
+        color: #a9d8b2;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .welcome h1 {
+        margin: 0;
+        font-size: clamp(36px, 4vw, 52px);
+        font-weight: 560;
+        letter-spacing: -0.065em;
+        line-height: 1.06;
+      }
+
+      .welcome-copy > p:last-child {
+        max-width: 310px;
+        margin: 19px 0 0;
+        color: #c1d3c7;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .welcome-footer {
+        z-index: 1;
+        margin: 0;
+        color: #a9bdb0;
+        font-size: 12px;
+      }
+
+      .login {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 64px clamp(36px, 7vw, 82px);
+      }
+
+      .login h2 {
+        margin: 0;
+        font-size: 30px;
+        font-weight: 650;
+        letter-spacing: -0.055em;
+      }
+
+      .subtitle {
+        margin: 9px 0 34px;
+        color: #737c76;
+        font-size: 14px;
+        line-height: 1.6;
+      }
+
+      .field {
+        margin-bottom: 20px;
+      }
+
+      .field label {
+        display: block;
+        margin-bottom: 8px;
+        color: #39443e;
+        font-size: 13px;
+        font-weight: 620;
+      }
+
+      .field input {
+        width: 100%;
+        height: 48px;
+        padding: 0 14px;
+        border: 1px solid #dfe3dd;
+        border-radius: 9px;
+        outline: none;
+        background: #fff;
+        color: #17211d;
+        font-size: 14px;
+        transition:
+          border-color 150ms ease,
+          box-shadow 150ms ease;
+      }
+
+      .field input::placeholder {
+        color: #a0a9a2;
+      }
+
+      .field input:focus {
+        border-color: #397c55;
+        box-shadow: 0 0 0 3px rgb(57 124 85 / 13%);
+      }
+
+      .password-wrap {
+        position: relative;
+      }
+
+      .password-wrap input {
+        padding-right: 68px;
+      }
+
+      .password-toggle {
+        position: absolute;
+        top: 50%;
+        right: 12px;
+        padding: 5px;
+        transform: translateY(-50%);
+        border: 0;
+        background: transparent;
+        color: #5a7662;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 650;
+      }
+
+      .form-options {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 1px 0 25px;
+      }
+
+      .remember {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        color: #56615a;
+        cursor: pointer;
+        font-size: 13px;
+      }
+
+      .remember input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #286744;
+      }
+
+      .submit,
+      .signup {
+        width: 100%;
+        min-height: 48px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 650;
+        transition:
+          background 150ms ease,
+          border-color 150ms ease,
+          transform 150ms ease;
+      }
+
+      .submit {
+        border: 1px solid #205b3b;
+        background: #205b3b;
+        color: #fff;
+      }
+
+      .submit:hover {
+        border-color: #174b2f;
+        background: #174b2f;
+      }
+
+      .signup {
+        margin-top: 12px;
+        border: 1px solid #dfe3dd;
+        background: #fff;
+        color: #35423a;
+      }
+
+      .signup:hover {
+        border-color: #b7c8bb;
+        background: #f8faf8;
+      }
+
+      .submit:active,
+      .signup:active {
+        transform: translateY(1px);
+      }
+
+      button:focus-visible,
+      .remember input:focus-visible {
+        outline: 3px solid rgb(57 124 85 / 35%);
+        outline-offset: 3px;
+      }
+
+      .form-message {
+        min-height: 20px;
+        margin: 15px 0 0;
+        color: #56615a;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .form-message:empty {
+        min-height: 0;
+        margin-top: 0;
+      }
+
+      .fine-print {
+        margin: 25px 0 0;
+        color: #8a938c;
+        font-size: 11px;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      @media (max-width: 720px) {
+        body {
+          padding: 18px;
+        }
+
+        .page {
+          min-height: auto;
+          grid-template-columns: 1fr;
+          border-radius: 18px;
+        }
+
+        .welcome {
+          min-height: 220px;
+          padding: 26px;
+        }
+
+        .welcome-copy {
+          margin: 36px 0 0;
+        }
+
+        .welcome h1 {
+          max-width: 340px;
+          font-size: 36px;
+        }
+
+        .welcome-copy > p:last-child,
+        .welcome-footer {
+          display: none;
+        }
+
+        .login {
+          padding: 38px 26px 32px;
+        }
+
+        .subtitle {
+          margin-bottom: 26px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="welcome" aria-label="Welcome to Nova">
+        <div class="brand" aria-label="Nova">
+          <span class="brand-mark" aria-hidden="true">n</span>
+          nova
+        </div>
+        <div class="welcome-copy">
+          <p class="eyebrow">A little more focus</p>
+          <h1>Make room for your best work.</h1>
+          <p>Your workspace for thoughtful work, clear priorities, and calmer days.</p>
+        </div>
+        <p class="welcome-footer">A better rhythm starts here.</p>
+      </section>
+
+      <section class="login" aria-labelledby="login-title">
+        <h2 id="login-title">Welcome back</h2>
+        <p class="subtitle">Sign in to continue to your workspace.</p>
+
+        <form id="login-form">
+          <div class="field">
+            <label for="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              type="text"
+              placeholder="Enter your username"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                class="password-toggle"
+                id="password-toggle"
+                type="button"
+                aria-controls="password"
+                aria-pressed="false"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+
+          <div class="form-options">
+            <label class="remember" for="remember">
+              <input id="remember" name="remember" type="checkbox" />
+              Remember me
+            </label>
+          </div>
+
+          <button class="submit" type="submit">Sign in</button>
+          <button class="signup" id="signup" type="button">Sign up</button>
+          <p class="form-message" id="form-message" role="status" aria-live="polite"></p>
+        </form>
+
+        <p class="fine-print">
+          This is a front-end demo. Sign-in and sign-up are not connected to an account.
+        </p>
+      </section>
+    </main>
+
+    <script>
+      const password = document.querySelector("#password");
+      const passwordToggle = document.querySelector("#password-toggle");
+      const form = document.querySelector("#login-form");
+      const formMessage = document.querySelector("#form-message");
+
+      passwordToggle.addEventListener("click", () => {
+        const isVisible = password.type === "text";
+        password.type = isVisible ? "password" : "text";
+        passwordToggle.textContent = isVisible ? "Show" : "Hide";
+        passwordToggle.setAttribute("aria-pressed", String(!isVisible));
+      });
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        formMessage.textContent =
+          "This demo isn't connected to an account, so no sign-in was attempted.";
+      });
+
+      document.querySelector("#signup").addEventListener("click", () => {
+        formMessage.textContent =
+          "Sign-up isn't connected yet. This demo doesn't create or store accounts.";
+      });
+    </script>
+  </body>
+</html>
