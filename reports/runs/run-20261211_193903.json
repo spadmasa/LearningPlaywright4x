@@ -1,0 +1,9 @@
+{
+  "runId": "20261211_193903",
+  "tests": {
+    "chromium › 06_Playwright_Locators\\15_TTA_Cart.login.spec.ts › TTA Cart locked_out_user @epic": "passed",
+    "chromium › 06_Playwright_Locators\\16_PW_Locators_Salesforce.spec.ts › Verify the error message in the salesforce login ": "passed",
+    "chromium › 06_Playwright_Locators\\14_PW_Locators_CURA.spec.ts › test": "passed",
+    "chromium › 06_Playwright_Locators\\13_PW_Locators_Wingify.spec.ts › Verfiy the error message in the wingify login ": "passed"
+  }
+}

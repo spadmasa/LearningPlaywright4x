@@ -1,0 +1,6 @@
+{
+  "runId": "20261211_192230",
+  "tests": {
+    "chromium › 06_Playwright_Locators\\15_TTA_Cart.login.spec.ts › TTA Cart locked_out_user @epic": "passed"
+  }
+}

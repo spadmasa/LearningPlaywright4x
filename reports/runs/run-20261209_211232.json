@@ -1,0 +1,6 @@
+{
+  "runId": "20261209_211232",
+  "tests": {
+    "chromium › 06_Playwright_Locators\\16_PW_Locators_Salesforce.spec.ts › Verify the error message in the salesforce login ": "passed"
+  }
+}

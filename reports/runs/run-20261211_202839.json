@@ -1,0 +1,6 @@
+{
+  "runId": "20261211_202839",
+  "tests": {
+    "chromium › 06_Playwright_Locators\\17_bstackdemo.spec.ts › bstackdemo test": "failed"
+  }
+}

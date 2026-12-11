@@ -9,7 +9,15 @@
   "license": "MIT",
   "type": "commonjs",
   "devDependencies": {
-    "@playwright/test": "^1.65.1",
-    "@types/node": "^26.6.11"
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "allure-playwright": "^3.16.0",
+    "ts-node": "^10.9.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "allure-commandline": "^2.46.2",
+    "dotenv": "^18.0.10"
   }
 }

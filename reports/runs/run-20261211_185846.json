@@ -1,0 +1,8 @@
+{
+  "runId": "20261211_185846",
+  "tests": {
+    "chromium › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard3 — Test3": "timedOut",
+    "chromium › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard — Test1": "timedOut",
+    "chromium › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard2 — Test2": "timedOut"
+  }
+}

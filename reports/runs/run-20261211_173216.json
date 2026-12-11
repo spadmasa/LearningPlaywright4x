@@ -1,0 +1,14 @@
+{
+  "runId": "20261211_173216",
+  "tests": {
+    "chromium › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard — Test1": "failed",
+    "chromium › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard2 — Test2": "failed",
+    "chromium › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard3 — Test3": "failed",
+    "webkit › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard — Test1": "failed",
+    "firefox › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard — Test1": "failed",
+    "webkit › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard2 — Test2": "failed",
+    "firefox › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard3 — Test3": "failed",
+    "webkit › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard3 — Test3": "failed",
+    "firefox › 07_Session_Storage\\16_TestWingifyDashboard.spec.ts › go directly to dashboard2 — Test2": "failed"
+  }
+}
