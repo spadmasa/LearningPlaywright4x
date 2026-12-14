@@ -6,7 +6,7 @@
  * @description Custom HTML Reporter for Playwright Test Automation Framework
  */
 
-import {
+import type {
     FullConfig,
     FullResult,
     Reporter,
@@ -17,96 +17,16 @@ import {
 } from '@playwright/test/reporter';
 import * as fs from 'fs';
 import * as path from 'path';
+import { analyzeFailure, type RcaVerdict } from './ai/agents/rcaAgent';
+import { analyzeFlaky, type BuildSummary, type FlakyResult } from './ai/agents/flakyAnalyzer';
+import { hasApiKey } from './ai/config/providers';
 
-/*
- * ---------------------------------------------------------------------------
- * Self-contained AI feature stubs.
- * The original reporter depends on the academy's AI gateway (RCA / flaky /
- * self-heal). Those modules are not part of this project, so they are
- * stubbed here. The HTML report stays fully functional and the AI features
- * simply stay disabled.
- * ---------------------------------------------------------------------------
- */
-
-export interface RcaVerdict {
-    severity: 'critical' | 'high' | 'medium' | 'low';
-    priority: string;
-    rootCause: string;
-    fixes: string[];
-}
-
-export interface BuildSummary {
-    runId: string;
-    tests: Record<string, string>;
-}
-
-export interface FlakyResult {
-    counts: { flaky: number; failing: number; total: number };
-    flaky: string[];
-    summary?: string;
-}
-
-export interface HealReport {
+interface HealReport {
     failedSelector: string;
     intent: string;
-    verified: {
-        selector: string;
-        strategy: string;
-        matchCount: number;
-        visible: boolean;
-        reasoning: string;
-    }[];
+    verified: { selector: string; strategy: string; reasoning: string; matchCount: number; visible: boolean }[];
     rejected: { selector: string; reason: string }[];
     unavailableReason?: string;
-}
-
-function hasApiKey(): boolean {
-    return false;
-}
-
-async function analyzeFailure(input: {
-    title: string;
-    file: string;
-    error: string;
-    stack?: string;
-}): Promise<RcaVerdict> {
-    return {
-        severity: 'medium',
-        priority: 'P2',
-        rootCause: `AI RCA is disabled in this project. Observed failure: ${input.error}`,
-        fixes: ['Review the failing step and its screenshot/trace in this report.'],
-    };
-}
-
-async function analyzeFlaky(
-    prev: BuildSummary,
-    curr: BuildSummary,
-    _useAI: boolean,
-): Promise<FlakyResult> {
-    const flaky: string[] = [];
-    let failing = 0;
-
-    for (const title of Object.keys(curr.tests)) {
-        const currentStatus = curr.tests[title];
-        const previousStatus = prev.tests[title];
-
-        if (currentStatus === 'failed' || currentStatus === 'timedOut') {
-            failing++;
-        }
-
-        if (
-            previousStatus !== undefined &&
-            previousStatus !== currentStatus &&
-            (currentStatus === 'passed' || currentStatus === 'failed')
-        ) {
-            flaky.push(title);
-        }
-    }
-
-    return {
-        counts: { flaky: flaky.length, failing, total: Object.keys(curr.tests).length },
-        flaky,
-    };
 }
 
 export interface StepData {
@@ -173,7 +93,6 @@ class CustomTTAReporter implements Reporter {
     private testStepsMap: Map<string, StepData[]> = new Map();
     private testStartTimeMap: Map<string, number> = new Map();
     private testStepCounterMap: Map<string, number> = new Map();
-    private testCounter: number = 0;
     private runningTests: Map<string, TestData> = new Map();
     private completedTestIds: Set<string> = new Set();
     // AI-generated test data captured from `ai-data` attachments (for the AI Data tab).
@@ -219,7 +138,6 @@ class CustomTTAReporter implements Reporter {
         this.testStepsMap.set(test.id, []);
         this.testStartTimeMap.set(test.id, Date.now());
         this.testStepCounterMap.set(test.id, 0);
-        this.testCounter++;
 
         const testFile = test.location.file.split('/').pop() || '';
         console.log(`\n▶️  STARTING: ${test.title}`);
@@ -339,7 +257,7 @@ class CustomTTAReporter implements Reporter {
 
         for (const attachment of result.attachments) {
             if (attachment.contentType === 'image/png') {
-                const screenshotName = `screenshot_${this.testCounter}_${screenshots.length + 1}.png`;
+                const screenshotName = `screenshot_${this.runId}_${test.id}_${result.retry}_${screenshots.length + 1}.png`;
                 const destPath = path.join('tta-report', 'screenshots', screenshotName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
@@ -361,7 +279,7 @@ class CustomTTAReporter implements Reporter {
             }
 
             if (attachment.contentType === 'video/webm' && attachment.path) {
-                const videoName = `video_${this.testCounter}.webm`;
+                const videoName = `video_${this.runId}_${test.id}_${result.retry}.webm`;
                 const destPath = path.join('tta-report', 'videos', videoName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
@@ -376,7 +294,7 @@ class CustomTTAReporter implements Reporter {
             }
 
             if (attachment.name === 'trace' && attachment.path) {
-                const traceName = `trace_${this.testCounter}.zip`;
+                const traceName = `trace_${this.runId}_${test.id}_${result.retry}.zip`;
                 const destPath = path.join('tta-report', 'traces', traceName);
                 const destDir = path.dirname(destPath);
                 if (!fs.existsSync(destDir)) {
@@ -626,7 +544,7 @@ class CustomTTAReporter implements Reporter {
 
     // Snapshot this run's per-test statuses and load the previous snapshot.
     private snapshotAndLoadPrev(): { prev?: BuildSummary; curr: BuildSummary } {
-        const dir = 'reports/runs';
+        const dir = path.join(path.dirname(this.outputFile), 'runs');
         fs.mkdirSync(dir, { recursive: true });
 
         const curr: BuildSummary = { runId: this.runId, tests: {} };
@@ -1331,7 +1249,7 @@ class CustomTTAReporter implements Reporter {
                             <div class="step-meta">
                                 <span class="step-meta-item">⏱️ Started: ${step.startTime || 'N/A'}</span>
                                 <span class="step-meta-item">⏳ Duration: ${this.formatDuration(step.duration)}</span>
-                                <span class="step-meta-item">🎬 Video: ${this.formatVideoTime(step.videoStartTime || 0)} - ${this.formatVideoTime(step.videoEndTime || 0)}</span>
+                                ${test.video ? `<span class="step-meta-item">🎬 Video: ${this.formatVideoTime(step.videoStartTime || 0)} - ${this.formatVideoTime(step.videoEndTime || 0)}</span>` : ''}
                             </div>`;
 
                 if (step.consoleLogs && step.consoleLogs.length > 0) {
