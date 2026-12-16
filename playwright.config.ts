@@ -36,13 +36,17 @@ export default defineConfig({
     trace: 'on-first-retry',
     screenshot:'on',
     video: 'on',
+    headless: false
   },
 
   /* Configure projects for major browsers */
   projects: [
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      use: { ...devices['Desktop Chrome'],
+        viewport: { width: 1920, height: 1080 },
+       },
+
     },
 
    // {
